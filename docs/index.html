@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生活物資管理列表</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- 導航欄 -->
+    <header class="header" role="banner">
+      <div class="header__container">
+        <div class="header__logo">
+          <h1>📦 生活物資管理</h1>
+        </div>
+        <button class="header__menu-btn" aria-label="切換側邊欄">☰</button>
+      </div>
+    </header>
+
+    <!-- 主容器 -->
+    <div class="container">
+      <!-- 側邊欄 -->
+      <aside class="sidebar" role="navigation" aria-label="分類篩選">
+        <button class="sidebar__close" aria-label="關閉側邊欄">✕</button>
+        <h2>分類篩選</h2>
+        
+        <div class="category-filter">
+          <label class="filter-item">
+            <input type="checkbox" value="all" checked>
+            <span class="filter-label">全部 <span class="filter-count">(42)</span></span>
+          </label>
+          
+          <label class="filter-item">
+            <input type="checkbox" value="food">
+            <span class="filter-label">食品飲料 <span class="filter-count">(15)</span></span>
+          </label>
+          
+          <label class="filter-item">
+            <input type="checkbox" value="daily">
+            <span class="filter-label">日用清潔 <span class="filter-count">(12)</span></span>
+          </label>
+          
+          <label class="filter-item">
+            <input type="checkbox" value="clothes">
+            <span class="filter-label">衣服鞋帽 <span class="filter-count">(8)</span></span>
+          </label>
+          
+          <label class="filter-item">
+            <input type="checkbox" value="other">
+            <span class="filter-label">其他 <span class="filter-count">(7)</span></span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- 主內容 -->
+      <main class="main-content" role="main">
+        <!-- 統計卡片區 -->
+        <section class="stats-section" aria-label="統計資訊">
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card stat-card--total">
+              <h3 class="stat-card__title">總物資數</h3>
+              <div class="stat-card__value">42</div>
+              <p class="stat-card__subtitle">已分類整理</p>
+            </div>
+
+            <div class="stat-card stat-card--categories">
+              <h3 class="stat-card__title">分類數</h3>
+              <div class="stat-card__value">5</div>
+              <p class="stat-card__subtitle">活躍分類</p>
+            </div>
+
+            <div class="stat-card stat-card--low-stock">
+              <h3 class="stat-card__title">低庫存</h3>
+              <div class="stat-card__value">3</div>
+              <p class="stat-card__subtitle">需要補充</p>
+            </div>
+
+            <div class="stat-card stat-card--expired">
+              <h3 class="stat-card__title">已過期</h3>
+              <div class="stat-card__value">1</div>
+              <p class="stat-card__subtitle">待清理</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 圖表區 -->
+        <section class="charts-section" aria-label="圖表">
+          <div class="chart-container">
+            <h2>分類分佈</h2>
+            <svg id="category-chart" viewBox="0 0 240 240" role="img" aria-label="分類分佈圓餅圖"></svg>
+          </div>
+          <div class="chart-container">
+            <h2>近期活動趨勢</h2>
+            <svg id="trend-chart" viewBox="0 0 600 300" role="img" aria-label="近期活動趨勢折線圖"></svg>
+          </div>
+        </section>
+
+        <!-- 物資清單區 -->
+        <section class="inventory-section" aria-label="物資清單">
+          <h2>物資清單</h2>
+          <div class="inventory-container">
+            <div id="inventory-list" class="inventory-list" role="list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 模式對話框 -->
+    <div class="modal" id="item-modal" role="dialog" aria-hidden="true" aria-labelledby="modal-title">
+      <div class="modal__overlay"></div>
+      <div class="modal__content">
+        <div class="modal__header">
+          <h2 id="modal-title">新增物資</h2>
+          <button class="modal__close" aria-label="關閉">✕</button>
+        </div>
+        
+        <form class="modal__form" id="item-form">
+          <div class="form-group">
+            <label for="item-name">物資名稱</label>
+            <input type="text" id="item-name" placeholder="例：米" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="item-category">分類</label>
+            <select id="item-category" required>
+              <option value="">選擇分類</option>
+              <option value="食品飲料">食品飲料</option>
+              <option value="日用清潔">日用清潔</option>
+              <option value="衣服鞋帽">衣服鞋帽</option>
+              <option value="家電電子">家電電子</option>
+              <option value="書籍文具">書籍文具</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          
+          <div class="form-group form-group--inline">
+            <div>
+              <label for="item-quantity">數量</label>
+              <input type="number" id="item-quantity" min="1" placeholder="5" required>
+            </div>
+            <div>
+              <label for="item-unit">單位</label>
+              <input type="text" id="item-unit" placeholder="包" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="item-expiry">有效期限</label>
+            <input type="date" id="item-expiry">
+          </div>
+          
+          <div class="form-group">
+            <label for="item-notes">備註</label>
+            <textarea id="item-notes" placeholder="添加備註..."></textarea>
+          </div>
+          
+          <div class="modal__actions">
+            <button type="button" class="btn btn--secondary" id="modal-cancel">取消</button>
+            <button type="submit" class="btn btn--primary">保存</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 頁腳 -->
+    <footer class="footer" role="contentinfo">
+      <p>&copy; 2024 生活物資管理列表 | 
+         <a href="#" aria-label="關於本站">關於</a> | 
+         <a href="#" aria-label="隱私政策">隱私</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
