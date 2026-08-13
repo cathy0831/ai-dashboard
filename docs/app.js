@@ -457,14 +457,43 @@ class LineChart {
 }
 
 // ============================================
-// 庫存管理類
+// 庫存管理類 - 含 localStorage 持久化
 // ============================================
 class InventoryManager {
   constructor() {
-    this.items = [...inventoryData];
+    this.storageKey = 'inventory_items';
+    this.loadFromStorage();
+  }
+  
+  // 從 localStorage 加載數據，如果沒有則使用模擬數據
+  loadFromStorage() {
+    const stored = localStorage.getItem(this.storageKey);
+    if (stored) {
+      try {
+        this.items = JSON.parse(stored);
+      } catch (e) {
+        console.error('Failed to load from localStorage:', e);
+        this.items = [...inventoryData];
+        this.saveToStorage();
+      }
+    } else {
+      // 第一次使用，保存初始數據
+      this.items = [...inventoryData];
+      this.saveToStorage();
+    }
+    
     this.filters = {
       categories: ["食品飲料", "日用清潔", "衣服鞋帽", "家電電子", "書籍文具", "其他"]
     };
+  }
+  
+  // 保存到 localStorage
+  saveToStorage() {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.items));
+    } catch (e) {
+      console.error('Failed to save to localStorage:', e);
+    }
   }
   
   // 新增物資
@@ -475,6 +504,7 @@ class InventoryManager {
       status: this.calculateStatus(data)
     };
     this.items.push(newItem);
+    this.saveToStorage();
     return newItem;
   }
   
@@ -487,6 +517,7 @@ class InventoryManager {
         ...data,
         status: this.calculateStatus({ ...this.items[index], ...data })
       };
+      this.saveToStorage();
       return this.items[index];
     }
   }
@@ -494,6 +525,19 @@ class InventoryManager {
   // 刪除物資
   deleteItem(id) {
     this.items = this.items.filter(item => item.id !== id);
+    this.saveToStorage();
+  }
+  
+  // 重置為初始數據
+  resetToDefault() {
+    this.items = [...inventoryData];
+    this.saveToStorage();
+    console.log('✅ 數據已重置為初始狀態');
+    // 刷新 UI
+    if (window.app && window.app.ui) {
+      window.app.ui.render();
+      window.app.ui.renderCharts();
+    }
   }
   
   // 計算物資狀態
@@ -571,6 +615,10 @@ class UIController {
     this.bindEvents();
     this.render();
     this.renderCharts();
+    
+    // 添加控制台提示
+    console.log('💾 數據已自動保存到 localStorage');
+    console.log('🔄 要重置數據為初始狀態，請在控制台執行: window.app.manager.resetToDefault()');
   }
   
   cacheDOM() {
