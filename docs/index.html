@@ -121,12 +121,12 @@
         <form class="modal__form" id="item-form">
           <div class="form-group">
             <label for="item-name">物資名稱</label>
-            <input type="text" id="item-name" placeholder="例：米" required>
+            <input type="text" id="item-name" name="item-name" placeholder="例：米" required>
           </div>
           
           <div class="form-group">
             <label for="item-category">分類</label>
-            <select id="item-category" required>
+            <select id="item-category" name="item-category" required>
               <option value="">選擇分類</option>
               <option value="食品飲料">食品飲料</option>
               <option value="日用清潔">日用清潔</option>
@@ -140,22 +140,22 @@
           <div class="form-group form-group--inline">
             <div>
               <label for="item-quantity">數量</label>
-              <input type="number" id="item-quantity" min="1" placeholder="5" required>
+              <input type="number" id="item-quantity" name="item-quantity" min="1" placeholder="5" required>
             </div>
             <div>
               <label for="item-unit">單位</label>
-              <input type="text" id="item-unit" placeholder="包" required>
+              <input type="text" id="item-unit" name="item-unit" placeholder="包" required>
             </div>
           </div>
           
           <div class="form-group">
             <label for="item-expiry">有效期限</label>
-            <input type="date" id="item-expiry">
+            <input type="date" id="item-expiry" name="item-expiry">
           </div>
           
           <div class="form-group">
             <label for="item-notes">備註</label>
-            <textarea id="item-notes" placeholder="添加備註..."></textarea>
+            <textarea id="item-notes" name="item-notes" placeholder="添加備註..."></textarea>
           </div>
           
           <div class="modal__actions">
