@@ -98,7 +98,10 @@
 
         <!-- 物資清單區 -->
         <section class="inventory-section" aria-label="物資清單">
-          <h2>物資清單</h2>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+            <h2>物資清單</h2>
+            <button id="add-item-btn" class="btn btn--primary" aria-label="新增物資">+ 新增物資</button>
+          </div>
           <div class="inventory-container">
             <div id="inventory-list" class="inventory-list" role="list"></div>
           </div>
