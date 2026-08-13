@@ -94,10 +94,18 @@
 
         <!-- 物資清單區 -->
         <section class="inventory-section" aria-label="物資清單">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
-            <h2>物資清單</h2>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);">
+            <div style="flex: 1;">
+              <input 
+                type="text" 
+                id="search-input" 
+                placeholder="搜尋物資名稱..." 
+                style="width: 100%; padding: var(--spacing-md); border: 1px solid var(--color-border); border-radius: var(--border-radius-md); font-size: var(--font-size-base);"
+              >
+            </div>
             <button id="add-item-btn" class="btn btn--primary" aria-label="新增物資">+ 新增物資</button>
           </div>
+          <h2>物資清單</h2>
           <div class="inventory-container">
             <div id="inventory-list" class="inventory-list" role="list"></div>
           </div>

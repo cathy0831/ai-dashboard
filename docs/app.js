@@ -500,6 +500,7 @@ class UIController {
   constructor(manager) {
     this.manager = manager;
     this.editingItemId = null;
+    this.searchQuery = '';
     this.init();
   }
   
@@ -528,12 +529,19 @@ class UIController {
     this.modalClose = document.querySelector('.modal__close');
     this.modalCancel = document.getElementById('modal-cancel');
     this.addItemBtn = document.getElementById('add-item-btn');
+    this.searchInput = document.getElementById('search-input');
   }
   
   bindEvents() {
     // 新增按鈕
     this.addItemBtn.addEventListener('click', () => {
       this.openAddModal();
+    });
+    
+    // 搜尋輸入
+    this.searchInput.addEventListener('input', (e) => {
+      this.searchQuery = e.target.value;
+      this.render();
     });
     
     // 篩選事件
@@ -753,7 +761,21 @@ class UIController {
   }
   
   renderInventoryList() {
-    const items = this.manager.getFilteredItems();
+    let items = this.manager.getFilteredItems();
+    
+    // 應用搜尋過濾
+    if (this.searchQuery) {
+      items = items.filter(item =>
+        item.name.toLowerCase().includes(this.searchQuery.toLowerCase())
+      );
+    }
+    
+    // 按照建立日期由最新到最舊排序
+    items.sort((a, b) => {
+      const dateA = new Date(a.purchaseDate).getTime();
+      const dateB = new Date(b.purchaseDate).getTime();
+      return dateB - dateA; // 降序排列
+    });
     
     if (items.length === 0) {
       this.inventoryList.innerHTML = '<p style="text-align: center; color: var(--color-text-secondary); padding: 2rem;">無物資</p>';
