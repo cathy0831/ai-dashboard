@@ -307,156 +307,6 @@ class PieChart {
 }
 
 // ============================================
-// 圖表類 - 折線圖
-// ============================================
-class LineChart {
-  constructor(svgElement, data, config = {}) {
-    this.svg = svgElement;
-    this.data = data;
-    this.config = {
-      width: 600,
-      height: 300,
-      margin: { top: 20, right: 20, bottom: 30, left: 40 },
-      ...config
-    };
-    this.draw();
-  }
-  
-  draw() {
-    const { width, height, margin } = this.config;
-    const plotWidth = width - margin.left - margin.right;
-    const plotHeight = height - margin.top - margin.bottom;
-    
-    this.svg.innerHTML = '';
-    
-    // 背景
-    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    bg.setAttribute('width', width);
-    bg.setAttribute('height', height);
-    bg.setAttribute('fill', '#ffffff');
-    this.svg.appendChild(bg);
-    
-    // 計算數據範圍
-    const maxValue = Math.max(...this.data.map(d => d.value));
-    const minValue = 0;
-    
-    // 繪製網格線
-    const gridLines = 5;
-    for (let i = 0; i <= gridLines; i++) {
-      const y = margin.top + (plotHeight / gridLines) * i;
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', margin.left);
-      line.setAttribute('y1', y);
-      line.setAttribute('x2', width - margin.right);
-      line.setAttribute('y2', y);
-      line.setAttribute('stroke', '#e0e0e0');
-      line.setAttribute('stroke-dasharray', '4');
-      this.svg.appendChild(line);
-      
-      // Y 軸標籤
-      const value = Math.round(maxValue - (maxValue / gridLines) * i);
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', margin.left - 10);
-      text.setAttribute('y', y + 4);
-      text.setAttribute('text-anchor', 'end');
-      text.setAttribute('font-size', '12');
-      text.setAttribute('fill', '#666666');
-      text.textContent = value;
-      this.svg.appendChild(text);
-    }
-    
-    // 計算點的位置
-    const points = this.data.map((d, i) => {
-      const x = margin.left + (plotWidth / (this.data.length - 1)) * i;
-      const y = margin.top + plotHeight - ((d.value - minValue) / (maxValue - minValue)) * plotHeight;
-      return { x, y, ...d };
-    });
-    
-    // 繪製填充區域
-    let pathData = `M ${points[0].x} ${margin.top + plotHeight}`;
-    points.forEach(p => {
-      pathData += ` L ${p.x} ${p.y}`;
-    });
-    pathData += ` L ${points[points.length - 1].x} ${margin.top + plotHeight} Z`;
-    
-    const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    area.setAttribute('d', pathData);
-    area.setAttribute('fill', 'url(#areaGradient)');
-    this.svg.appendChild(area);
-    
-    // 漸變定義
-    const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-    const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
-    gradient.setAttribute('id', 'areaGradient');
-    gradient.setAttribute('x1', '0%');
-    gradient.setAttribute('y1', '0%');
-    gradient.setAttribute('x2', '0%');
-    gradient.setAttribute('y2', '100%');
-    
-    const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-    stop1.setAttribute('offset', '0%');
-    stop1.setAttribute('stop-color', '#0066cc');
-    stop1.setAttribute('stop-opacity', '0.3');
-    
-    const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
-    stop2.setAttribute('offset', '100%');
-    stop2.setAttribute('stop-color', '#0066cc');
-    stop2.setAttribute('stop-opacity', '0');
-    
-    gradient.appendChild(stop1);
-    gradient.appendChild(stop2);
-    defs.appendChild(gradient);
-    this.svg.appendChild(defs);
-    
-    // 繪製折線
-    let linePath = `M ${points[0].x} ${points[0].y}`;
-    points.slice(1).forEach(p => {
-      linePath += ` L ${p.x} ${p.y}`;
-    });
-    
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    line.setAttribute('d', linePath);
-    line.setAttribute('stroke', '#0066cc');
-    line.setAttribute('stroke-width', '2');
-    line.setAttribute('fill', 'none');
-    this.svg.appendChild(line);
-    
-    // 繪製數據點
-    points.forEach(p => {
-      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      circle.setAttribute('cx', p.x);
-      circle.setAttribute('cy', p.y);
-      circle.setAttribute('r', '4');
-      circle.setAttribute('fill', '#0066cc');
-      circle.setAttribute('stroke', 'white');
-      circle.setAttribute('stroke-width', '2');
-      circle.style.cursor = 'pointer';
-      
-      circle.addEventListener('mouseenter', () => {
-        circle.setAttribute('r', '6');
-      });
-      circle.addEventListener('mouseleave', () => {
-        circle.setAttribute('r', '4');
-      });
-      
-      this.svg.appendChild(circle);
-    });
-    
-    // X 軸標籤
-    points.forEach((p, i) => {
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', p.x);
-      text.setAttribute('y', margin.top + plotHeight + 20);
-      text.setAttribute('text-anchor', 'middle');
-      text.setAttribute('font-size', '12');
-      text.setAttribute('fill', '#666666');
-      text.textContent = p.date;
-      this.svg.appendChild(text);
-    });
-  }
-}
-
-// ============================================
 // 庫存管理類 - 含 localStorage 持久化
 // ============================================
 class InventoryManager {
@@ -895,8 +745,23 @@ class UIController {
   }
   
   renderCharts() {
-    // 圓餅圖 - 分類分佈
+    const pieChartContainer = document.getElementById('pie-chart-container');
     const pieChartSvg = document.getElementById('category-chart');
+    
+    // 檢查是否選擇了「全部」
+    const allCheckbox = this.categoryFilter.querySelector('input[value="all"]');
+    const isShowingAll = allCheckbox && allCheckbox.checked;
+    
+    if (!isShowingAll) {
+      // 不是「全部」時，隱藏圖表
+      pieChartContainer.style.display = 'none';
+      return;
+    }
+    
+    // 顯示圖表
+    pieChartContainer.style.display = 'block';
+    
+    // 圓餅圖 - 分類分佈
     if (pieChartSvg) {
       const stats = this.manager.getStats();
       const pieData = {};
@@ -908,22 +773,6 @@ class UIController {
       });
       pieChartSvg.innerHTML = '';
       new PieChart(pieChartSvg, pieData);
-    }
-    
-    // 折線圖 - 近期活動趨勢
-    const lineChartSvg = document.getElementById('trend-chart');
-    if (lineChartSvg) {
-      const trendData = [
-        { date: '8/7', value: 15 },
-        { date: '8/8', value: 20 },
-        { date: '8/9', value: 18 },
-        { date: '8/10', value: 25 },
-        { date: '8/11', value: 22 },
-        { date: '8/12', value: 28 },
-        { date: '8/13', value: 32 }
-      ];
-      
-      new LineChart(lineChartSvg, trendData);
     }
   }
   
