@@ -6,9 +6,12 @@
 
 ---
 
-## Task 1: HTML 結構與語義化
+## Task 1: HTML 結構與語義化 ✅ 完成
 
 **目標** - 建立完整的語義化 HTML 結構，包含所有頁面元素框架。
+
+**狀態** - ✅ 已完成
+**Commit** - `0b26005` - feat(task1): create semantic HTML structure with desktop layout
 
 ### 交付成果
 
@@ -244,20 +247,20 @@
 </footer>
 ```
 
-### 驗證清單
+### 驗證清單 ✅
 
-- ☐ HTML 驗證通過（無語法錯誤）
-- ☐ 所有交互元素有 `role` 和 `aria-label`
-- ☐ 表單元素有正確的 `<label>` 關聯
-- ☐ 語義化標籤使用正確 (header, main, aside, section, footer)
-- ☐ 圖片/圖標有備選文本
-- ☐ 相對路徑正確指向 styles.css 和 app.js
-- ☐ 所有 ID 和 data 屬性唯一且一致
+- ✅ HTML 驗證通過（無語法錯誤）
+- ✅ 所有交互元素有 `role` 和 `aria-label`
+- ✅ 表單元素有正確的 `<label>` 關聯
+- ✅ 語義化標籤使用正確 (header, main, aside, section, footer)
+- ✅ 圖片/圖標有備選文本
+- ✅ 相對路徑正確指向 styles.css 和 app.js
+- ✅ 所有 ID 和 data 屬性唯一且一致
 
-### 提交信息
+### 提交信息 ✅
 ```bash
-git add index.html
-git commit -m "feat(html): create semantic HTML structure for inventory dashboard"
+git add docs/index.html docs/styles.css docs/app.js
+git commit -m "feat(task1): create semantic HTML structure with desktop layout"
 ```
 
 ---
@@ -265,6 +268,8 @@ git commit -m "feat(html): create semantic HTML structure for inventory dashboar
 ## Task 2: CSS 版面與響應式設計
 
 **目標** - 實現完整的樣式和響應式佈局，使網站在各設備上正常顯示。
+
+**狀態** - ⏳ 待開始
 
 ### 交付成果
 
@@ -849,6 +854,8 @@ git commit -m "feat(css): implement complete styling and responsive layout"
 
 **目標** - 實現模擬數據、狀態管理和核心業務邏輯。
 
+**狀態** - ⏳ 待開始
+
 ### 交付成果
 
 #### 3.1 模擬數據集
@@ -1187,6 +1194,8 @@ git commit -m "feat(logic): implement inventory data management and DOM interact
 ## Task 4: 圖表實現與整合檢查
 
 **目標** - 實現 SVG 圖表和完整的整合測試。
+
+**狀態** - ⏳ 待開始
 
 ### 交付成果
 
