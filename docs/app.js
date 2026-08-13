@@ -237,7 +237,7 @@ class BarChart {
     this.config = {
       width: 600,
       height: 200,
-      margin: { top: 10, right: 10, bottom: 50, left: 40 },
+      margin: { top: 5, right: 10, bottom: 40, left: 35 },
       ...config
     };
     this.draw();
@@ -266,8 +266,8 @@ class BarChart {
     const barSpacing = plotWidth / entries.length;
     const colors = ['#0066cc', '#00cc66', '#ffcc00', '#ff3333', '#9966ff', '#ff6666'];
     
-    // 繪製 Y 軸標籤和網格線
-    const ySteps = 5;
+    // 繪製 Y 軸標籤和網格線（減少為 3 個標籤）
+    const ySteps = 3;
     for (let i = 0; i <= ySteps; i++) {
       const value = Math.round((maxValue / ySteps) * (ySteps - i));
       const y = margin.top + (plotHeight / ySteps) * i;
@@ -284,10 +284,10 @@ class BarChart {
       
       // Y 軸標籤
       const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', margin.left - 10);
-      text.setAttribute('y', y + 4);
+      text.setAttribute('x', margin.left - 8);
+      text.setAttribute('y', y + 3);
       text.setAttribute('text-anchor', 'end');
-      text.setAttribute('font-size', '12');
+      text.setAttribute('font-size', '10');
       text.setAttribute('fill', '#666666');
       text.textContent = value;
       this.svg.appendChild(text);
@@ -318,12 +318,12 @@ class BarChart {
       
       this.svg.appendChild(rect);
       
-      // 數值標籤（在直條上方）
+      // 數值標籤（在直條上方，縮小字體）
       const valueText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       valueText.setAttribute('x', x + barWidth / 2);
-      valueText.setAttribute('y', y - 5);
+      valueText.setAttribute('y', y - 2);
       valueText.setAttribute('text-anchor', 'middle');
-      valueText.setAttribute('font-size', '14');
+      valueText.setAttribute('font-size', '11');
       valueText.setAttribute('font-weight', 'bold');
       valueText.setAttribute('fill', '#1a1a1a');
       valueText.textContent = value;
@@ -332,16 +332,16 @@ class BarChart {
       // X 軸標籤
       const xText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
       xText.setAttribute('x', x + barWidth / 2);
-      xText.setAttribute('y', margin.top + plotHeight + 20);
+      xText.setAttribute('y', margin.top + plotHeight + 12);
       xText.setAttribute('text-anchor', 'middle');
-      xText.setAttribute('font-size', '12');
+      xText.setAttribute('font-size', '10');
       xText.setAttribute('fill', '#666666');
       xText.textContent = label;
       this.svg.appendChild(xText);
     });
     
     // X 軸標籤旋轉（中文標籤適配）
-    const xTexts = this.svg.querySelectorAll('text[y="' + (margin.top + plotHeight + 20) + '"]');
+    const xTexts = this.svg.querySelectorAll('text[y="' + (margin.top + plotHeight + 12) + '"]');
     xTexts.forEach((text, index) => {
       text.setAttribute('transform', `rotate(45 ${text.getAttribute('x')} ${text.getAttribute('y')})`);
       text.setAttribute('text-anchor', 'start');
