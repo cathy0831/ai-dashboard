@@ -236,8 +236,8 @@ class BarChart {
     this.data = data; // { label: count, ... }
     this.config = {
       width: 600,
-      height: 500,
-      margin: { top: 20, right: 20, bottom: 80, left: 60 },
+      height: 200,
+      margin: { top: 10, right: 10, bottom: 50, left: 40 },
       ...config
     };
     this.draw();
