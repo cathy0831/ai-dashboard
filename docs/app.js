@@ -228,81 +228,124 @@ const statusConfig = {
 };
 
 // ============================================
-// 圖表類 - 圓餅圖
+// 圖表類 - 直條圖
 // ============================================
-class PieChart {
+class BarChart {
   constructor(svgElement, data, config = {}) {
     this.svg = svgElement;
-    this.data = data;
-    this.radius = config.radius || 80;
-    this.config = config;
+    this.data = data; // { label: count, ... }
+    this.config = {
+      width: 600,
+      height: 500,
+      margin: { top: 20, right: 20, bottom: 80, left: 60 },
+      ...config
+    };
     this.draw();
   }
   
   draw() {
-    const total = Object.values(this.data).reduce((sum, val) => sum + val, 0);
-    if (total === 0) return;
+    const { width, height, margin } = this.config;
+    const plotWidth = width - margin.left - margin.right;
+    const plotHeight = height - margin.top - margin.bottom;
     
-    let currentAngle = -90;
+    this.svg.innerHTML = '';
+    
+    // 背景
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bg.setAttribute('width', width);
+    bg.setAttribute('height', height);
+    bg.setAttribute('fill', '#ffffff');
+    this.svg.appendChild(bg);
+    
+    const entries = Object.entries(this.data);
+    const maxValue = Math.max(...entries.map(([_, v]) => v));
+    
+    if (entries.length === 0 || maxValue === 0) return;
+    
+    const barWidth = plotWidth / entries.length * 0.8;
+    const barSpacing = plotWidth / entries.length;
     const colors = ['#0066cc', '#00cc66', '#ffcc00', '#ff3333', '#9966ff', '#ff6666'];
-    let colorIndex = 0;
     
-    const centerX = 120;
-    const centerY = 120;
+    // 繪製 Y 軸標籤和網格線
+    const ySteps = 5;
+    for (let i = 0; i <= ySteps; i++) {
+      const value = Math.round((maxValue / ySteps) * (ySteps - i));
+      const y = margin.top + (plotHeight / ySteps) * i;
+      
+      // 網格線
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', margin.left);
+      line.setAttribute('y1', y);
+      line.setAttribute('x2', width - margin.right);
+      line.setAttribute('y2', y);
+      line.setAttribute('stroke', '#e0e0e0');
+      line.setAttribute('stroke-dasharray', '4');
+      this.svg.appendChild(line);
+      
+      // Y 軸標籤
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', margin.left - 10);
+      text.setAttribute('y', y + 4);
+      text.setAttribute('text-anchor', 'end');
+      text.setAttribute('font-size', '12');
+      text.setAttribute('fill', '#666666');
+      text.textContent = value;
+      this.svg.appendChild(text);
+    }
     
-    Object.entries(this.data).forEach(([label, value]) => {
-      const sliceAngle = (value / total) * 360;
-      const endAngle = currentAngle + sliceAngle;
+    // 繪製直條
+    entries.forEach(([label, value], index) => {
+      const x = margin.left + index * barSpacing + (barSpacing - barWidth) / 2;
+      const barHeight = (value / maxValue) * plotHeight;
+      const y = margin.top + plotHeight - barHeight;
       
-      const startRad = (currentAngle * Math.PI) / 180;
-      const endRad = (endAngle * Math.PI) / 180;
+      // 直條
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', x);
+      rect.setAttribute('y', y);
+      rect.setAttribute('width', barWidth);
+      rect.setAttribute('height', barHeight);
+      rect.setAttribute('fill', colors[index % colors.length]);
+      rect.style.transition = 'opacity 0.3s ease';
+      rect.style.cursor = 'pointer';
       
-      const x1 = centerX + this.radius * Math.cos(startRad);
-      const y1 = centerY + this.radius * Math.sin(startRad);
-      const x2 = centerX + this.radius * Math.cos(endRad);
-      const y2 = centerY + this.radius * Math.sin(endRad);
-      
-      const largeArcFlag = sliceAngle > 180 ? 1 : 0;
-      
-      const pathData = [
-        `M ${centerX} ${centerY}`,
-        `L ${x1} ${y1}`,
-        `A ${this.radius} ${this.radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
-        'Z'
-      ].join(' ');
-      
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      path.setAttribute('d', pathData);
-      path.setAttribute('fill', colors[colorIndex % colors.length]);
-      path.setAttribute('stroke', 'white');
-      path.setAttribute('stroke-width', '2');
-      path.style.transition = 'opacity 0.3s ease';
-      path.style.cursor = 'pointer';
-      
-      path.addEventListener('mouseenter', () => {
-        path.style.opacity = '0.8';
+      rect.addEventListener('mouseenter', () => {
+        rect.style.opacity = '0.7';
       });
-      path.addEventListener('mouseleave', () => {
-        path.style.opacity = '1';
+      rect.addEventListener('mouseleave', () => {
+        rect.style.opacity = '1';
       });
       
-      this.svg.appendChild(path);
+      this.svg.appendChild(rect);
       
-      currentAngle = endAngle;
-      colorIndex++;
+      // 數值標籤（在直條上方）
+      const valueText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      valueText.setAttribute('x', x + barWidth / 2);
+      valueText.setAttribute('y', y - 5);
+      valueText.setAttribute('text-anchor', 'middle');
+      valueText.setAttribute('font-size', '14');
+      valueText.setAttribute('font-weight', 'bold');
+      valueText.setAttribute('fill', '#1a1a1a');
+      valueText.textContent = value;
+      this.svg.appendChild(valueText);
+      
+      // X 軸標籤
+      const xText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      xText.setAttribute('x', x + barWidth / 2);
+      xText.setAttribute('y', margin.top + plotHeight + 20);
+      xText.setAttribute('text-anchor', 'middle');
+      xText.setAttribute('font-size', '12');
+      xText.setAttribute('fill', '#666666');
+      xText.textContent = label;
+      this.svg.appendChild(xText);
     });
     
-    // 繪製中心文本
-    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    text.setAttribute('x', centerX);
-    text.setAttribute('y', centerY);
-    text.setAttribute('text-anchor', 'middle');
-    text.setAttribute('dominant-baseline', 'middle');
-    text.setAttribute('font-size', '24');
-    text.setAttribute('font-weight', 'bold');
-    text.setAttribute('fill', '#1a1a1a');
-    text.textContent = Object.values(this.data).reduce((sum, val) => sum + val, 0);
-    this.svg.appendChild(text);
+    // X 軸標籤旋轉（中文標籤適配）
+    const xTexts = this.svg.querySelectorAll('text[y="' + (margin.top + plotHeight + 20) + '"]');
+    xTexts.forEach((text, index) => {
+      text.setAttribute('transform', `rotate(45 ${text.getAttribute('x')} ${text.getAttribute('y')})`);
+      text.setAttribute('text-anchor', 'start');
+    });
   }
 }
 
@@ -759,20 +802,18 @@ class UIController {
     }
     
     // 顯示圖表
-    pieChartContainer.style.display = 'block';
+    pieChartContainer.style.display = 'flex';
     
-    // 圓餅圖 - 分類分佈
+    // 直條圖 - 分類分佈
     if (pieChartSvg) {
       const stats = this.manager.getStats();
-      const pieData = {};
+      const barData = {};
       categories.forEach(cat => {
         const count = stats.byCategory[cat.name] || 0;
-        if (count > 0) {
-          pieData[cat.name] = count;
-        }
+        barData[cat.name] = count;
       });
       pieChartSvg.innerHTML = '';
-      new PieChart(pieChartSvg, pieData);
+      new BarChart(pieChartSvg, barData);
     }
   }
   
@@ -879,8 +920,8 @@ function runIntegrationTests() {
     {
       name: 'SVG 圖表是否繪製',
       test: () => {
-        const pieChart = document.getElementById('category-chart');
-        return pieChart && pieChart.querySelectorAll('path').length > 0;
+        const barChart = document.getElementById('category-chart');
+        return barChart && barChart.querySelectorAll('rect').length > 0;
       }
     }
   ];
